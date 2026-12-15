@@ -1,5 +1,8 @@
 'use strict';
 const englishText = {
+ "左の建物は高さの目印です。電圧を上げると、青い階と水のくみ上げ先が高くなります。1階分を1 Vに対応させた模式表示で、実際の建物の高さや水圧を換算したものではありません。": "The building is a height reference. Increasing voltage raises the blue floors and the pumping destination. Each floor schematically corresponds to 1 V; this is not a conversion to actual building height or water pressure.",
+ "建物の階とくみ上げる高さ": "Building floors and pumping height",
+ "高さの目印": "Height reference",
  "回路の種類": "Circuit type",
  "直列抵抗2個": "Two in series",
  "並列抵抗2個": "Two in parallel",
