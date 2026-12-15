@@ -68,12 +68,28 @@ function buildDiagrams(){
  for(const kind of ['water','electric']){
   const root=$(kind),water=kind==='water';root.replaceChildren();
   // Fixed 0..10 V canvas: voltage changes height, never the drawing's horizontal scale.
-  root.setAttribute('viewBox','-72 -16 752 400');
+  root.setAttribute('viewBox',water?'-108 -16 788 400':'-72 -16 752 400');
   root.setAttribute('preserveAspectRatio','xMidYMin meet');
   root.style.aspectRatio='752 / 400';
   for(let v=0;v<=s.voltage;v++){
    const yy=base-v*scale;svgNode('line',{x1:65,y1:yy,x2:624,y2:yy,stroke:'#dce8eb','stroke-dasharray':'4 6'},root);
    if(!water)text(root,634,yy+4,`${v} V`,{'font-size':11,fill:'#6b8b98'});
+  }
+  if(water){
+   const building=svgNode('g',{'aria-label':translate('建物の階とくみ上げる高さ'),class:'height-building'},root);
+   // A fixed ten-floor outline keeps the height reference stable at every voltage.
+   svgNode('rect',{x:-53,y:base-10*scale,width:77,height:10*scale,rx:3,fill:'#f3f5f7',stroke:'#b7c4cd','stroke-width':1.5},building);
+   if(s.voltage>0)svgNode('rect',{x:-53,y,width:77,height:base-y,fill:'#d4ebf8',stroke:'#4f8bae','stroke-width':1.5,class:'active-building'},building);
+   for(let floor=1;floor<=10;floor++){
+    const floorY=base-floor*scale;
+    svgNode('line',{x1:-53,y1:floorY,x2:24,y2:floorY,stroke:floor<=s.voltage?'#82aec6':'#d6dfe5'},building);
+    for(let window=0;window<3;window++)svgNode('rect',{x:-43+window*21,y:floorY+8,width:12,height:13,rx:1,fill:floor<=s.voltage?'#68b8dc':'#e3e9ed'},building);
+    text(building,-60,floorY+5,`${floor} V`,{'text-anchor':'end','font-size':11,fill:floor===s.voltage?'#096b9c':'#738995'});
+   }
+   svgNode('path',{d:`M -57 ${y} H 28`,stroke:'#186e98','stroke-width':4,'stroke-linecap':'round'},building);
+   svgNode('line',{x1:28,y1:y,x2:90,y2:y,stroke:'#186e98','stroke-width':1.5,'stroke-dasharray':'4 3'},building);
+   svgNode('path',{d:`M -62 ${base} H 36`,stroke:'#728c98','stroke-width':2},building);
+   text(building,-14,base+24,translate('高さの目印'),{'text-anchor':'middle','font-size':12});
   }
   const background=svgNode('g',{},root),devices=svgNode('g',{},root),particles=svgNode('g',{},root),labels=svgNode('g',{},root);
   function path(d,key){
@@ -160,11 +176,15 @@ function buildDiagrams(){
    if (!parallelOnly) resistor('r2',500,middle,600,base);
   }
   if (!seriesOnly) for(const [x,yy]of [[parallelOnly && !equalBranchPotential ? 220 : 180,y],[parallelEnd,mergeY]])svgNode('circle',{cx:x,cy:yy,r:5,fill:'#277c86'},devices);
-  const cy=(base+y)/2;svgNode('rect',{x:67,y:cy-28,width:46,height:56,rx:9,fill:water?'#e1f4f8':'#fff1ce',stroke:'#87a5ab','stroke-width':2},devices);
+  const cy=water?base-28:(base+y)/2;svgNode('rect',{x:67,y:cy-28,width:46,height:56,rx:9,fill:water?'#e1f4f8':'#fff1ce',stroke:'#87a5ab','stroke-width':2},devices);
   text(devices,90,cy-6,water?'↑':'＋',{'text-anchor':'middle'});text(devices,90,cy+15,water?'P':'−',{'text-anchor':'middle'});
-  text(root,51,cy-7,water?'ポンプ':'電源',{'text-anchor':'end',class:'source-label',stroke:'white','stroke-width':5,'paint-order':'stroke fill'});
-  text(root,51,cy+20,water?'高さ（水圧）':`${num(s.voltage,1)} V`,{'text-anchor':'end',class:water?'source-pressure':'source-voltage',stroke:'white','stroke-width':5,'paint-order':'stroke fill'});
-  if(water)text(root,51,cy+47,num(s.voltage,1),{'text-anchor':'end',class:'source-voltage',stroke:'white','stroke-width':5,'paint-order':'stroke fill'});
+  if(water){
+   text(root,105,base+24,'ポンプ',{'text-anchor':'middle',class:'source-label',stroke:'white','stroke-width':4,'paint-order':'stroke fill'});
+   text(root,65,base+49,translate('高さ（水圧）')+' '+num(s.voltage,1),{'text-anchor':'middle',class:'source-pressure',stroke:'white','stroke-width':4,'paint-order':'stroke fill'});
+  }else{
+   text(root,51,cy-7,'電源',{'text-anchor':'end',class:'source-label',stroke:'white','stroke-width':5,'paint-order':'stroke fill'});
+   text(root,51,cy+20,`${num(s.voltage,1)} V`,{'text-anchor':'end',class:'source-voltage',stroke:'white','stroke-width':5,'paint-order':'stroke fill'});
+  }
   if (!seriesOnly && !parallelOnly) text(root,water?350:440,middle+30,water?(s.dropsKnown?'合流後の高さ':'高さ不定'):(s.dropsKnown?`${num(s.drop2,1)} V`:'電位不定'),{'font-size':13});
   if (equalBranchPotential) text(root,170,base+47,water?'枝の間隔は模式表示（両端は同じ高さ）':'枝の間隔は模式表示（両端の電位差は0 V）');
   text(root,280,base+27,water?'基準の高さ：エネルギーを渡した後':'0 V：エネルギーを渡した後',{'font-size':13});
